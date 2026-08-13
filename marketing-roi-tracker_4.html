@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Can Do Crew Marketing ROI Tracker</title>
+<style>
+  :root{
+    --navy:#132743; --navy2:#1c3a5e; --navy3:#0d1c30;
+    --orange:#f5883e; --orange-dark:#d96e24;
+    --bg:#f2f4f8; --card:#ffffff; --border:#e2e6ee;
+    --text:#1f2937; --muted:#6b7280; --green:#15803d; --red:#c0392b;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  .rt-wrap{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--text); padding:16px;
+    border-radius:14px; max-width:1200px; margin:0 auto;
+  }
+  .rt-header{
+    background:linear-gradient(135deg,var(--navy3),var(--navy2));
+    border-radius:12px; padding:18px 22px; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    box-shadow:0 4px 14px rgba(19,39,67,.25);
+  }
+  .rt-title{color:#fff;}
+  .rt-title h1{margin:0; font-size:20px; font-weight:700; letter-spacing:.2px;}
+  .rt-title h1 span{color:var(--orange); font-style:italic;}
+  .rt-title p{margin:2px 0 0; font-size:12px; color:#b7c4d6;}
+  .rt-header-actions{display:flex; gap:8px; flex-wrap:wrap;}
+  .rt-btn{
+    border:none; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600;
+    cursor:pointer; transition:transform .08s ease, opacity .15s ease;
+  }
+  .rt-btn:active{transform:scale(.97);}
+  .rt-btn-primary{background:var(--orange); color:#fff;}
+  .rt-btn-primary:hover{background:var(--orange-dark);}
+  .rt-btn-ghost{background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.25);}
+  .rt-btn-ghost:hover{background:rgba(255,255,255,.2);}
+  .rt-btn-outline{background:#fff; color:var(--navy2); border:1px solid var(--border);}
+  .rt-btn-outline:hover{background:#f7f9fc;}
+  .rt-btn-danger{background:#fdecea; color:var(--red); border:1px solid #f3c9c4;}
+
+  .rt-line-tabs{display:flex; gap:8px; margin-bottom:14px;}
+  .rt-line-tab{
+    flex:1; min-width:140px; text-align:center; padding:12px; border-radius:10px; border:2px solid var(--border);
+    background:var(--card); font-size:14px; font-weight:800; letter-spacing:.2px; color:var(--muted); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .rt-line-tab.active.line-plumbing{background:#eaf2ff; border-color:#2f6fed; color:#1d4ed8;}
+  .rt-line-tab.active.line-hvac{background:#fff1e6; border-color:var(--orange); color:var(--orange-dark);}
+  .rt-line-tab.active.line-combined{background:#eef2ff; border-color:var(--navy2); color:var(--navy2);}
+  .rt-combined-notice{
+    background:#eef2ff; border:1px solid #c7d2fe; color:var(--navy2); font-size:12.5px;
+    padding:9px 12px; border-radius:8px; margin-bottom:12px; display:none;
+  }
+
+  .rt-tabs{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .rt-tab{
+    padding:9px 16px; border-radius:999px; border:1px solid var(--border); background:var(--card);
+    font-size:13px; font-weight:600; color:var(--muted); cursor:pointer;
+  }
+  .rt-tab.active{background:var(--navy2); color:#fff; border-color:var(--navy2);}
+
+  .rt-panel{display:none;}
+  .rt-panel.active{display:block;}
+
+  .rt-card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:16px; margin-bottom:14px;
+  }
+  .rt-controls{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .rt-controls label{font-size:12px; font-weight:600; color:var(--muted); margin-right:4px;}
+  .rt-controls input[type="date"], .rt-controls input[type="week"], .rt-controls select{
+    padding:7px 10px; border-radius:7px; border:1px solid var(--border); font-size:13px; background:#fff;
+  }
+  .rt-status{font-size:12px; color:var(--muted); margin-left:auto;}
+  .rt-status.ok{color:var(--green);}
+  .rt-status.err{color:var(--red);}
+
+  .rt-stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:14px;}
+  .rt-stat{background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px;}
+  .rt-stat .lbl{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; font-weight:700;}
+  .rt-stat .val{font-size:19px; font-weight:700; color:var(--navy); margin-top:4px;}
+  .rt-stat .val.roi-pos{color:var(--green);}
+  .rt-stat .val.roi-neg{color:var(--red);}
+  .rt-stat-clickable{cursor:pointer; transition:box-shadow .15s ease, transform .1s ease, border-color .15s ease;}
+  .rt-stat-clickable:hover{box-shadow:0 3px 10px rgba(19,39,67,.12); border-color:var(--orange); transform:translateY(-1px);}
+  .rt-stat-clickable:active{transform:translateY(0);}
+  .rt-stat-hint{font-size:10px; color:var(--orange-dark); font-weight:700; margin-top:5px; opacity:.85;}
+
+  .rt-modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(13,28,48,.55); z-index:1000;
+    align-items:center; justify-content:center; padding:18px;
+  }
+  .rt-modal-overlay.open{display:flex;}
+  .rt-modal{
+    background:#fff; border-radius:14px; width:100%; max-width:640px; max-height:82vh;
+    display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(13,28,48,.35);
+  }
+  .rt-modal-header{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    padding:16px 18px 12px; border-bottom:1px solid var(--border);
+  }
+  .rt-modal-header h3{margin:0; font-size:16px; color:var(--navy);}
+  .rt-modal-subtitle{margin:3px 0 0; font-size:12px; color:var(--muted);}
+  .rt-modal-close{
+    background:none; border:none; font-size:22px; line-height:1; color:var(--muted); cursor:pointer;
+    padding:2px 6px; border-radius:6px;
+  }
+  .rt-modal-close:hover{background:#f1f3f7; color:var(--text);}
+  .rt-modal-body{padding:16px 18px 20px; overflow-y:auto;}
+  .rt-chart-row{display:flex; align-items:center; gap:10px; margin-bottom:9px;}
+  .rt-chart-label{
+    width:38%; min-width:110px; max-width:220px; font-size:12px; font-weight:600; color:var(--text);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .rt-chart-bar-track{flex:1; background:#eef1f6; border-radius:6px; height:16px; overflow:hidden;}
+  .rt-chart-bar-fill{height:100%; border-radius:6px; transition:width .35s ease;}
+  .rt-chart-value{width:92px; text-align:right; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--navy);}
+
+  .rt-table-scroll{overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius);}
+  table.rt-table{border-collapse:collapse; width:100%; min-width:920px; font-size:13px;}
+  table.rt-table thead th{
+    background:var(--navy); color:#fff; text-align:left; padding:9px 10px; font-size:11.5px;
+    text-transform:uppercase; letter-spacing:.3px; position:sticky; top:0; white-space:nowrap;
+  }
+  table.rt-table tbody td{padding:6px 8px; border-bottom:1px solid var(--border); white-space:nowrap;}
+  table.rt-table tbody tr:hover{background:#f8fafc;}
+  table.rt-table tbody tr.total-row{background:#eef2f8; font-weight:700;}
+  table.rt-table tbody tr.total-row td{border-top:2px solid var(--navy2);}
+  table.rt-table tbody tr.group-row td{
+    background:var(--navy2); color:#fff; font-weight:800; font-size:11.5px;
+    text-transform:uppercase; letter-spacing:.4px; padding:7px 10px;
+  }
+  table.rt-table tbody tr.group-row-empty td{
+    background:#f8fafc; color:var(--muted); font-style:italic; font-size:12px; font-weight:400; text-transform:none;
+  }
+  .camp-cell{display:flex; align-items:center; gap:7px; font-weight:600; min-width:220px; white-space:normal;}
+  .badge{
+    width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:800; flex:none;
+  }
+  table.rt-table input[type="number"]{
+    width:82px; padding:5px 6px; border:1px solid var(--border); border-radius:6px; font-size:12.5px;
+    background:#fbfcfe;
+  }
+  table.rt-table input[type="number"]:focus{outline:2px solid var(--orange); outline-offset:1px; background:#fff;}
+  .roi-cell{font-weight:700;}
+  .roi-pos{color:var(--green);} .roi-neg{color:var(--red);} .roi-na{color:var(--muted);}
+
+  .rt-add-row{display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap;}
+  .rt-add-row input[type="text"], .rt-add-row select{
+    padding:7px 10px; border-radius:7px; border:1px solid var(--border); font-size:13px;
+  }
+  .rt-subhead{font-size:13px; font-weight:700; color:var(--navy2); margin:18px 0 8px; display:flex; align-items:center; gap:6px;}
+  .rt-mini-table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  .rt-mini-table th{text-align:left; color:var(--muted); font-weight:700; padding:5px 8px; border-bottom:1px solid var(--border);}
+  .rt-mini-table td{padding:5px 8px; border-bottom:1px solid #f0f2f6;}
+  .rt-empty{color:var(--muted); font-size:13px; padding:14px; text-align:center;}
+
+  .rt-legend{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:11px; color:var(--muted); margin-top:10px;}
+  .rt-legend span{display:inline-flex; align-items:center; gap:4px;}
+  .rt-legend .badge{width:14px; height:14px; font-size:8px;}
+
+  @media (max-width:640px){
+    .rt-header{flex-direction:column; align-items:flex-start;}
+    .rt-status{margin-left:0;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     FIREBASE SETUP — read this before hosting the file elsewhere
+     ============================================================
+     This tracker needs a free Firebase project so "Save" works once
+     you host this file outside Claude (e.g. GitHub Pages).
+
+     1. Go to https://console.firebase.google.com and create a
+        project (free "Spark" plan — no credit card required).
+     2. Left sidebar → "Firestore Database" → Create database →
+        start in TEST MODE (or set the rules in step 4).
+     3. Project settings (gear icon) → General → "Your apps" →
+        click the </> (Web) icon → register an app → copy the
+        firebaseConfig object it shows you → paste it below,
+        replacing the "PASTE_YOUR_..." placeholders.
+     4. Firestore Database → Rules tab → replace with:
+
+          rules_version = '2';
+          service cloud.firestore {
+            match /databases/{database}/documents {
+              match /kv/{doc} {
+                allow read, write: if true;
+              }
+            }
+          }
+
+        (This has no login — anyone with the page's link can read
+        and write, which is fine for an internal team tool, but
+        don't put anything sensitive in it.)
+     5. Save this file and re-upload it wherever you're hosting it
+        (e.g. commit it to your GitHub Pages repo).
+     ============================================================ -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBhJETeX20Liw7-wTDc_CgOwC4p8P45wO0",
+    authDomain: "marketing-tracking-f18c2.firebaseapp.com",
+    projectId: "marketing-tracking-f18c2",
+    storageBucket: "marketing-tracking-f18c2.firebasestorage.app",
+    messagingSenderId: "124621212799",
+    appId: "1:124621212799:web:8515f0520cd51cf0c3c34a"
+  };
+
+  (function(){
+    const notConfigured = !firebaseConfig.apiKey || firebaseConfig.apiKey.indexOf('PASTE_YOUR') === 0;
+    if(notConfigured){
+      document.addEventListener('DOMContentLoaded', ()=>{
+        const banner = document.getElementById('firebaseSetupBanner');
+        if(banner) banner.style.display = 'block';
+      });
+      // Stub so the page doesn't crash before Firebase is configured — every save will just fail.
+      window.storage = {
+        get: async ()=>{ throw new Error('Firebase not configured yet'); },
+        set: async ()=>{ throw new Error('Firebase not configured yet'); },
+        delete: async ()=>{ throw new Error('Firebase not configured yet'); },
+        list: async ()=>({keys:[]})
+      };
+      return;
+    }
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const col = db.collection('kv');
+
+    // Same get/set/list interface the app already uses, backed by Firestore instead of Claude's artifact storage.
+    window.storage = {
+      async get(key, shared){
+        const snap = await col.doc(key).get();
+        if(!snap.exists) throw new Error('Key not found: '+key);
+        return {key, value: snap.data().value, shared: !!shared};
+      },
+      async set(key, value, shared){
+        await col.doc(key).set({ value: value, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        return {key, value, shared: !!shared};
+      },
+      async delete(key, shared){
+        await col.doc(key).delete();
+        return {key, deleted:true, shared: !!shared};
+      },
+      async list(prefix, shared){
+        const p = prefix || '';
+        const snap = await col
+          .where(firebase.firestore.FieldPath.documentId(), '>=', p)
+          .where(firebase.firestore.FieldPath.documentId(), '<', p + '\uf8ff')
+          .get();
+        const keys = [];
+        snap.forEach(doc=> keys.push(doc.id));
+        return {keys, prefix, shared: !!shared};
+      }
+    };
+  })();
+</script>
+
+<div id="firebaseSetupBanner" style="display:none; max-width:1200px; margin:14px auto 0; background:#fff3cd; border:1px solid #f5c26b; color:#7a4a00; padding:14px 18px; border-radius:10px; font-size:13px; line-height:1.5; font-family:'Segoe UI',system-ui,-apple-system,sans-serif;">
+  <strong>⚠️ Backend not connected yet.</strong> Saves won't work until this page is connected to a free Firebase project. Open this file in a text editor and follow the "FIREBASE SETUP" instructions near the top (or ask Claude to walk you through it step by step).
+</div>
+
+
+<div class="rt-wrap">
+  <div class="rt-header">
+    <div class="rt-title">
+      <h1>Can Do <span>Crew</span> Marketing ROI Tracker</h1>
+      <p>Tracking <strong id="lineIndicator">Plumbing</strong> &middot; autosaves as you type &middot; Daily entry &rarr; automatic weekly, monthly &amp; year-at-a-glance rollups</p>
+    </div>
+    <div class="rt-header-actions">
+      <button class="rt-btn rt-btn-ghost" id="refreshBtn">&#8635; Refresh data</button>
+      <button class="rt-btn rt-btn-primary" id="csvBtn">&#8595; Export CSV</button>
+    </div>
+  </div>
+
+  <div class="rt-line-tabs">
+    <button class="rt-line-tab active line-plumbing" data-line="Plumbing">&#128295; Plumbing</button>
+    <button class="rt-line-tab line-hvac" data-line="HVAC">&#10052;&#65039; HVAC</button>
+    <button class="rt-line-tab line-combined" data-line="Combined">&#127968; Can Do Leads (Combined)</button>
+  </div>
+
+  <div class="rt-tabs">
+    <button class="rt-tab active" data-tab="daily">&#128197; Daily</button>
+    <button class="rt-tab" data-tab="weekly">&#128203; Weekly</button>
+    <button class="rt-tab" data-tab="monthly">&#128198; Monthly</button>
+    <button class="rt-tab" data-tab="year">&#128200; Year at a Glance</button>
+  </div>
+
+  <!-- DAILY -->
+  <div class="rt-panel active" id="panel-daily">
+    <div class="rt-card">
+      <div class="rt-controls">
+        <label>Date</label>
+        <input type="date" id="dailyDate">
+        <button class="rt-btn rt-btn-outline" id="loadDayBtn">Load day</button>
+        <button class="rt-btn rt-btn-primary" id="saveDayBtn">Save day</button>
+        <button class="rt-btn rt-btn-danger" id="clearDayBtn">Clear entries</button>
+        <span class="rt-status" id="dailyStatus"></span>
+      </div>
+      <div class="rt-combined-notice" id="combinedNotice">
+        &#127968; <strong>Can Do Leads</strong> is a read-only combined view — it's Plumbing + HVAC totals added together per campaign. To change numbers, enter them under the Plumbing or HVAC tab.
+      </div>
+      <div class="rt-stats" id="dailyStats"></div>
+      <div class="rt-table-scroll">
+        <table class="rt-table" id="dailyTable">
+          <thead>
+            <tr>
+              <th>Campaign</th><th>Leads</th><th>Booked Jobs</th><th>Sold Jobs</th>
+              <th>Cost <span style="font-weight:400;text-transform:none;">(from monthly)</span></th><th>Potential Rev.</th><th>Revenue</th><th>ROI</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="rt-add-row">
+        <input type="text" id="newCampName" placeholder="New campaign name">
+        <select id="newCampCat"></select>
+        <input type="text" id="newCampGroup" list="groupListOptions" placeholder="Section (e.g. Branding)">
+        <datalist id="groupListOptions"></datalist>
+        <button class="rt-btn rt-btn-outline" id="addCampBtn">+ Add campaign</button>
+      </div>
+      <div class="rt-legend" id="legend"></div>
+    </div>
+  </div>
+
+  <!-- WEEKLY -->
+  <div class="rt-panel" id="panel-weekly">
+    <div class="rt-card">
+      <div class="rt-controls">
+        <label>Week</label>
+        <input type="week" id="weekPicker">
+        <span id="weekRangeLabel" style="font-size:12px;color:var(--muted);"></span>
+        <button class="rt-btn rt-btn-outline" id="loadWeekBtn">Load week</button>
+        <span class="rt-status" id="weeklyStatus"></span>
+      </div>
+      <div class="rt-stats" id="weeklyStats"></div>
+      <div class="rt-table-scroll">
+        <table class="rt-table" id="weeklyTable">
+          <thead>
+            <tr>
+              <th>Campaign</th><th>Leads</th><th>Booked Jobs</th><th>Sold Jobs</th>
+              <th>Cost <span style="font-weight:400;text-transform:none;">(calc.)</span></th><th>Potential Rev.</th><th>Revenue</th><th>ROI</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="rt-subhead">&#128197; Day-by-day within this week</div>
+      <div id="weeklyDayBreakdown"></div>
+    </div>
+  </div>
+
+  <!-- MONTHLY -->
+  <div class="rt-panel" id="panel-monthly">
+    <div class="rt-card">
+      <div class="rt-controls">
+        <label>Month</label>
+        <select id="monthPicker"></select>
+        <button class="rt-btn rt-btn-outline" id="loadMonthBtn">Load month</button>
+        <button class="rt-btn rt-btn-primary" id="saveMonthCostBtn">Save total cost</button>
+        <span class="rt-status" id="monthlyStatus"></span>
+      </div>
+      <div class="rt-combined-notice" id="combinedNoticeMonthly">
+        &#127968; <strong>Can Do Leads</strong> shows Plumbing + HVAC costs added together. To change a campaign's total cost, enter it under the Plumbing or HVAC tab.
+      </div>
+      <div class="rt-stats" id="monthlyStats"></div>
+      <div class="rt-table-scroll">
+        <table class="rt-table" id="monthlyTable">
+          <thead>
+            <tr>
+              <th>Campaign</th><th>Leads</th><th>Booked Jobs</th><th>Sold Jobs</th>
+              <th>Total Cost</th><th>Potential Rev.</th><th>Revenue</th><th>ROI</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:8px 2px 0;">Enter each campaign's total spend for the month here — Daily and Weekly cost &amp; ROI are calculated automatically by splitting it across the days in the month.</p>
+      <div class="rt-subhead">&#128203; Week-by-week within this month</div>
+      <div id="monthlyWeekBreakdown"></div>
+    </div>
+  </div>
+
+  <!-- YEAR AT A GLANCE -->
+  <div class="rt-panel" id="panel-year">
+    <div class="rt-card">
+      <div class="rt-controls">
+        <label>Metric</label>
+        <select id="yearMetric">
+          <option value="revenue">Revenue</option>
+          <option value="cost">Cost</option>
+          <option value="leads">Leads</option>
+          <option value="booked">Booked Jobs</option>
+          <option value="sold">Sold Jobs</option>
+          <option value="potentialRevenue">Potential Revenue</option>
+          <option value="roi">ROI</option>
+        </select>
+        <button class="rt-btn rt-btn-outline" id="loadYearBtn">Load year (Aug&ndash;Dec 2026)</button>
+        <span class="rt-status" id="yearStatus"></span>
+      </div>
+      <div class="rt-stats" id="yearStats"></div>
+      <div class="rt-table-scroll">
+        <table class="rt-table" id="yearTable">
+          <thead>
+            <tr><th>Campaign</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th><th>Total</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="rt-modal-overlay" id="chartModalOverlay">
+    <div class="rt-modal">
+      <div class="rt-modal-header">
+        <div>
+          <h3 id="chartModalTitle">Metric by Campaign</h3>
+          <p class="rt-modal-subtitle" id="chartModalSubtitle"></p>
+        </div>
+        <button class="rt-modal-close" id="chartModalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="rt-modal-body" id="chartModalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const DEFAULT_CAMPAIGNS = [
+    {name:"Google Local Services - Plumbing", cat:"Lead Aggregator/Referral", group:"Marketing Campaigns"},
+    {name:"Direct Calls", cat:"Organic", group:"Marketing Campaigns"},
+    {name:"Google Local Services - HVAC", cat:"Lead Aggregator/Referral", group:"Marketing Campaigns"},
+    {name:"Costco", cat:"Costco", group:"Marketing Campaigns"},
+    {name:"Google Organic", cat:"Organic", group:"Marketing Campaigns"},
+    {name:"OTT Advertising", cat:"Branding/Local Store Marketing", group:"Marketing Campaigns"},
+    {name:"Existing Member", cat:"Uncategorized", group:"Marketing Campaigns"},
+    {name:"Website (old) - 661-498-8377", cat:"SEO", group:"Marketing Campaigns"},
+    {name:"1st Time Customer", cat:"Email", group:"Marketing Campaigns"},
+    {name:"Reserve with Google", cat:"Uncategorized", group:"Marketing Campaigns"},
+    {name:"Website Direct (2)", cat:"Email", group:"Marketing Campaigns"},
+    {name:"SMS - Unsold Estimates", cat:"SMS", group:"Marketing Campaigns"},
+    {name:"Costco Leads", cat:"Email", group:"Marketing Campaigns"},
+    {name:"Yelp", cat:"PPC", group:"Marketing Campaigns"},
+    {name:"Best Postcards - Prospect", cat:"Direct Mail", group:"Marketing Campaigns"},
+    {name:"Best Postcards - Current Client", cat:"Direct Mail", group:"Marketing Campaigns"},
+    {name:"Direct Web Traffic", cat:"Direct Web Traffic", group:"Marketing Campaigns"},
+    {name:"$89 Drain Line Clearing", cat:"Email", group:"Marketing Campaigns"},
+    {name:"Tech Debrief", cat:"Organic", group:"Marketing Campaigns"},
+    {name:"Can Do Cares Membership (Direct)", cat:"Uncategorized", group:"Marketing Campaigns"},
+    {name:"2025 Spring Maintenance Email", cat:"Email Marketing", group:"Marketing Campaigns"},
+    {name:"Thumbtack", cat:"Partner Leads", group:"Marketing Campaigns"},
+    {name:"Applicants - Apply Now", cat:"Direct Web Traffic", group:"Marketing Campaigns"},
+    {name:"$93 Or It's Free", cat:"Uncategorized", group:"Marketing Campaigns"},
+    // Branding
+    {name:"ABC", cat:"Branding/Local Store Marketing", group:"Branding"},
+    {name:"NBC", cat:"Branding/Local Store Marketing", group:"Branding"},
+    {name:"CBS", cat:"Branding/Local Store Marketing", group:"Branding"},
+    {name:"LITTLE GUIDE", cat:"Branding/Local Store Marketing", group:"Branding"},
+    {name:"OTT", cat:"Branding/Local Store Marketing", group:"Branding"},
+    {name:"Radio - TTWN", cat:"Branding/Local Store Marketing", group:"Branding"},
+    // 3rd Party Marketing Platforms
+    {name:"Chiirp AI", cat:"3rd Party Platform", group:"3rd Party Marketing Platforms"},
+    {name:"Call Cap", cat:"3rd Party Platform", group:"3rd Party Marketing Platforms"},
+    {name:"PPC/Camp Digital", cat:"PPC", group:"3rd Party Marketing Platforms"},
+    {name:"Ferocious - Website", cat:"3rd Party Platform", group:"3rd Party Marketing Platforms"},
+    {name:"Avoca", cat:"3rd Party Platform", group:"3rd Party Marketing Platforms"},
+    {name:"Meta Organic - Kee Hart", cat:"Organic", group:"3rd Party Marketing Platforms"},
+    {name:"Steady Demand", cat:"3rd Party Platform", group:"3rd Party Marketing Platforms"},
+    // Retention & Loyalty Tactics
+    {name:"Refer Pro", cat:"Referral", group:"Retention & Loyalty Tactics"},
+    {name:"Home Show", cat:"Uncategorized", group:"Retention & Loyalty Tactics"}
+  ];
+  const GROUP_ORDER = ["Marketing Campaigns","Branding","Sponsorships","3rd Party Marketing Platforms","Retention & Loyalty Tactics"];
+  const CAT_STYLE = {
+    "Lead Aggregator/Referral": {bg:"#fde4cf",fg:"#b5540c",l:"L"},
+    "Organic": {bg:"#e5e7eb",fg:"#4b5563",l:"O"},
+    "Costco": {bg:"#dbeafe",fg:"#1d4ed8",l:"C"},
+    "Branding/Local Store Marketing": {bg:"#ede9fe",fg:"#7c3aed",l:"B"},
+    "SEO": {bg:"#dcfce7",fg:"#15803d",l:"S"},
+    "Email": {bg:"#fee2e2",fg:"#b91c1c",l:"E"},
+    "Email Marketing": {bg:"#fee2e2",fg:"#b91c1c",l:"E"},
+    "SMS": {bg:"#cffafe",fg:"#0e7490",l:"X"},
+    "Direct Mail": {bg:"#fef3c7",fg:"#92400e",l:"M"},
+    "PPC": {bg:"#d1fae5",fg:"#047857",l:"P"},
+    "Partner Leads": {bg:"#e0e7ff",fg:"#4338ca",l:"K"},
+    "Direct Web Traffic": {bg:"#f3f4f6",fg:"#374151",l:"D"},
+    "Referral": {bg:"#fef9c3",fg:"#854d0e",l:"R"},
+    "3rd Party Platform": {bg:"#f5d0fe",fg:"#a21caf",l:"3"},
+    "Uncategorized": {bg:"#f3f4f6",fg:"#6b7280",l:"U"}
+  };
+  const FIELDS = ["leads","booked","sold","cost","potentialRevenue","revenue"];
+  const ENTRY_FIELDS = ["leads","booked","sold","potentialRevenue","revenue"]; // fields captured in daily entries (cost is monthly-derived)
+  const MONTHS_2026 = [
+    {key:"2026-08", label:"Aug 2026", short:"Aug"},
+    {key:"2026-09", label:"Sep 2026", short:"Sep"},
+    {key:"2026-10", label:"Oct 2026", short:"Oct"},
+    {key:"2026-11", label:"Nov 2026", short:"Nov"},
+    {key:"2026-12", label:"Dec 2026", short:"Dec"}
+  ];
+
+  let ALL_CAMPAIGNS = DEFAULT_CAMPAIGNS.slice();
+  let currentLine = 'Plumbing'; // 'Plumbing' | 'HVAC' | 'Combined'
+  let dailyCache = {}; // "line|date" -> {camp:{fields}}
+  let monthlyCostCache = {}; // "line|monthKey" -> {camp:number}
+  let currentDailyCostMap = {}; // camp -> computed daily cost, set on each daily render
+  let currentlyLoadedDailyDate = null;
+  let dailySaveTimer = null;
+  let currentlyLoadedMonth = null;
+  let monthSaveTimer = null;
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function toISODate(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function parseISODate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+  function monthKeyOf(date){ return date.getFullYear()+'-'+pad(date.getMonth()+1); }
+  function daysInMonthOf(monthKey){ const [y,m]=monthKey.split('-').map(Number); return new Date(y,m,0).getDate(); }
+  function fmtMoney(n){ n = Number(n)||0; return '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function fmtInt(n){ return (Number(n)||0).toLocaleString('en-US'); }
+  function roiOf(cost, revenue){ cost = Number(cost)||0; revenue = Number(revenue)||0; if(cost<=0) return null; return (revenue/cost)*100; }
+  function roiHtml(cost, revenue){
+    const r = roiOf(cost, revenue);
+    if(r===null) return '<span class="roi-na">&mdash;</span>';
+    const cls = r>=100 ? 'roi-pos' : 'roi-neg';
+    return '<span class="roi-cell '+cls+'">'+r.toFixed(2)+'%</span>';
+  }
+  function blendedRoiHtml(cost, revenue){ return roiHtml(cost, revenue); }
+  function badgeHtml(cat){
+    const st = CAT_STYLE[cat] || CAT_STYLE["Uncategorized"];
+    return '<span class="badge" style="background:'+st.bg+';color:'+st.fg+'" title="'+esc(cat)+'">'+st.l+'</span>';
+  }
+  function groupOf(c){ return c.group || "Marketing Campaigns"; }
+  function groupedCampaignsList(){
+    const map = {};
+    ALL_CAMPAIGNS.forEach(c=>{
+      const g = groupOf(c);
+      if(!map[g]) map[g]=[];
+      map[g].push(c);
+    });
+    const order = GROUP_ORDER.filter(g=>map[g] && map[g].length);
+    Object.keys(map).forEach(g=>{ if(!order.includes(g)) order.push(g); });
+    return order.map(g=>({group:g, camps:map[g]}));
+  }
+  function groupHeaderRow(groupName, colspan){
+    return `<tr class="group-row"><td colspan="${colspan}">${esc(groupName)}</td></tr>`;
+  }
+  function setStatus(id, msg, kind){
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = 'rt-status' + (kind ? ' '+kind : '');
+  }
+  function emptyVals(){ return {leads:0,booked:0,sold:0,cost:0,potentialRevenue:0,revenue:0}; }
+
+  // ---------- storage helpers ----------
+  async function getCustomCampaigns(){
+    try{
+      const r = await window.storage.get('custom-campaigns', true);
+      return r && r.value ? JSON.parse(r.value) : [];
+    }catch(e){ return []; }
+  }
+  async function saveCustomCampaigns(list){
+    try{ await window.storage.set('custom-campaigns', JSON.stringify(list), true); }catch(e){}
+  }
+  function dailyKeyPrefix(line){ return 'daily:'+line+':'; }
+  function cacheKey(line, dateStr){ return line+'|'+dateStr; }
+
+  function mergeCampMaps(a, b){
+    const out = {};
+    const camps = new Set([...Object.keys(a||{}), ...Object.keys(b||{})]);
+    camps.forEach(camp=>{
+      if(camp==='_savedAt') return;
+      const av = Object.assign(emptyVals(), (a&&a[camp])||{});
+      const bv = Object.assign(emptyVals(), (b&&b[camp])||{});
+      const merged = emptyVals();
+      ENTRY_FIELDS.forEach(f=> merged[f] = (Number(av[f])||0) + (Number(bv[f])||0));
+      out[camp] = merged;
+    });
+    return out;
+  }
+
+  async function loadDayForLine(line, dateStr){
+    const ck = cacheKey(line, dateStr);
+    if(dailyCache[ck]) return dailyCache[ck];
+    try{
+      const r = await window.storage.get(dailyKeyPrefix(line)+dateStr, true);
+      const data = r && r.value ? JSON.parse(r.value) : {};
+      dailyCache[ck] = data;
+      return data;
+    }catch(e){ return {}; }
+  }
+  async function loadDay(dateStr){
+    if(currentLine !== 'Combined') return loadDayForLine(currentLine, dateStr);
+    const [p,h] = await Promise.all([loadDayForLine('Plumbing',dateStr), loadDayForLine('HVAC',dateStr)]);
+    return mergeCampMaps(p,h);
+  }
+  async function saveDay(dateStr, data){
+    if(currentLine === 'Combined') return; // combined view is derived, never saved directly
+    data._savedAt = new Date().toISOString();
+    await window.storage.set(dailyKeyPrefix(currentLine)+dateStr, JSON.stringify(data), true);
+    dailyCache[cacheKey(currentLine, dateStr)] = data;
+  }
+  async function fetchRangeForLine(line, startDate, endDate){
+    const startStr = toISODate(startDate), endStr = toISODate(endDate);
+    const prefix = dailyKeyPrefix(line);
+    let keys = [];
+    try{
+      const listRes = await window.storage.list(prefix, true);
+      keys = (listRes && listRes.keys) || [];
+    }catch(e){ keys = []; }
+    const inRange = keys.filter(k=>{
+      const ds = k.slice(prefix.length);
+      return ds >= startStr && ds <= endStr;
+    });
+    const out = {};
+    await Promise.all(inRange.map(async k=>{
+      const ds = k.slice(prefix.length);
+      const ck = cacheKey(line, ds);
+      if(dailyCache[ck]){ out[ds] = dailyCache[ck]; return; }
+      try{
+        const r = await window.storage.get(k, true);
+        const data = r && r.value ? JSON.parse(r.value) : {};
+        dailyCache[ck] = data;
+        out[ds] = data;
+      }catch(e){}
+    }));
+    return out;
+  }
+  async function fetchRange(startDate, endDate){
+    if(currentLine !== 'Combined') return fetchRangeForLine(currentLine, startDate, endDate);
+    const [p,h] = await Promise.all([
+      fetchRangeForLine('Plumbing', startDate, endDate),
+      fetchRangeForLine('HVAC', startDate, endDate)
+    ]);
+    const dates = new Set([...Object.keys(p), ...Object.keys(h)]);
+    const out = {};
+    dates.forEach(ds=>{ out[ds] = mergeCampMaps(p[ds], h[ds]); });
+    return out;
+  }
+
+  // ---------- monthly cost (source of truth for spend) ----------
+  function monthlyCostKey(line){ return 'monthlyCost:'+line+':'; }
+  function monthlyCostCacheKey(line, monthKey){ return line+'|'+monthKey; }
+
+  async function loadMonthlyCostForLine(line, monthKey){
+    const ck = monthlyCostCacheKey(line, monthKey);
+    if(monthlyCostCache[ck]) return monthlyCostCache[ck];
+    try{
+      const r = await window.storage.get(monthlyCostKey(line)+monthKey, true);
+      const data = r && r.value ? JSON.parse(r.value) : {};
+      monthlyCostCache[ck] = data;
+      return data;
+    }catch(e){ return {}; }
+  }
+  async function saveMonthlyCostForLine(line, monthKey, data){
+    data._savedAt = new Date().toISOString();
+    await window.storage.set(monthlyCostKey(line)+monthKey, JSON.stringify(data), true);
+    monthlyCostCache[monthlyCostCacheKey(line, monthKey)] = data;
+  }
+  async function loadMonthlyCost(monthKey){
+    if(currentLine !== 'Combined') return loadMonthlyCostForLine(currentLine, monthKey);
+    const [p,h] = await Promise.all([
+      loadMonthlyCostForLine('Plumbing', monthKey),
+      loadMonthlyCostForLine('HVAC', monthKey)
+    ]);
+    const out = {};
+    ALL_CAMPAIGNS.forEach(c=>{ out[c.name] = (Number(p[c.name])||0) + (Number(h[c.name])||0); });
+    return out;
+  }
+
+  // Daily cost for every campaign = that month's total cost / days in month
+  async function dailyCostMapFor(dateStr){
+    const mk = monthKeyOf(parseISODate(dateStr));
+    const monthlyCost = await loadMonthlyCost(mk);
+    const dim = daysInMonthOf(mk);
+    const out = {};
+    ALL_CAMPAIGNS.forEach(c=>{ out[c.name] = (Number(monthlyCost[c.name])||0) / dim; });
+    return out;
+  }
+
+  // Cost for an arbitrary date range, prorated across any months it spans
+  async function costForRange(startDate, endDate){
+    const out = {}; ALL_CAMPAIGNS.forEach(c=> out[c.name]=0);
+    let cur = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+    while(cur <= endDate){
+      const mk = monthKeyOf(cur);
+      const monthStart = new Date(cur.getFullYear(), cur.getMonth(), 1);
+      const monthEnd = new Date(cur.getFullYear(), cur.getMonth()+1, 0);
+      const rangeStart = startDate > monthStart ? startDate : monthStart;
+      const rangeEnd = endDate < monthEnd ? endDate : monthEnd;
+      if(rangeStart <= rangeEnd){
+        const dim = monthEnd.getDate();
+        const daysOverlap = Math.round((rangeEnd - rangeStart)/86400000) + 1;
+        const monthlyCost = await loadMonthlyCost(mk);
+        ALL_CAMPAIGNS.forEach(c=>{
+          const rate = (Number(monthlyCost[c.name])||0) / dim;
+          out[c.name] += rate * daysOverlap;
+        });
+      }
+      cur = new Date(cur.getFullYear(), cur.getMonth()+1, 1);
+    }
+    return out;
+  }
+
+  function aggregate(dailyMap, costMap){
+    const totals = {};
+    ALL_CAMPAIGNS.forEach(c => totals[c.name] = emptyVals());
+    const grand = emptyVals();
+    Object.values(dailyMap).forEach(dayObj=>{
+      Object.entries(dayObj).forEach(([camp, vals])=>{
+        if(camp === '_savedAt') return;
+        if(!totals[camp]) totals[camp] = emptyVals();
+        ENTRY_FIELDS.forEach(f=>{
+          const v = Number(vals[f]) || 0;
+          totals[camp][f] += v;
+          grand[f] += v;
+        });
+      });
+    });
+    if(costMap){
+      Object.keys(totals).forEach(camp=>{
+        const c = Number(costMap[camp])||0;
+        totals[camp].cost = c;
+        grand.cost += c;
+      });
+    }
+    return {totals, grand};
+  }
+
+  // ---------- rendering: shared stat cards ----------
+  const METRIC_META = {
+    leads:   {label:'Leads',       fmt:fmtInt,   color:'#1c3a5e'},
+    booked:  {label:'Booked Jobs', fmt:fmtInt,   color:'#2f6fed'},
+    sold:    {label:'Sold Jobs',   fmt:fmtInt,   color:'#15803d'},
+    cost:    {label:'Cost',        fmt:fmtMoney, color:'#c0392b'},
+    revenue: {label:'Revenue',     fmt:fmtMoney, color:'#f5883e'}
+  };
+  let statsContextByContainer = {};
+
+  function renderStats(containerId, grand, totals, contextLabel){
+    statsContextByContainer[containerId] = {totals: totals||{}, label: contextLabel||''};
+    const roi = roiOf(grand.cost, grand.revenue);
+    const roiCls = roi===null ? '' : (roi>=100?'roi-pos':'roi-neg');
+    const roiTxt = roi===null ? '&mdash;' : roi.toFixed(1)+'%';
+    const defs = [
+      {metric:'leads', lbl:'Leads', val:fmtInt(grand.leads)},
+      {metric:'booked', lbl:'Booked Jobs', val:fmtInt(grand.booked)},
+      {metric:'sold', lbl:'Sold Jobs', val:fmtInt(grand.sold)},
+      {metric:'cost', lbl:'Cost', val:fmtMoney(grand.cost)},
+      {metric:'revenue', lbl:'Revenue', val:fmtMoney(grand.revenue)},
+      {metric:null, lbl:'Blended ROI', val:roiTxt, valCls:roiCls}
+    ];
+    document.getElementById(containerId).innerHTML = defs.map(d=>{
+      const cardCls = 'rt-stat' + (d.metric ? ' rt-stat-clickable' : '');
+      const dataAttrs = d.metric ? ` data-metric="${d.metric}" data-container="${containerId}"` : '';
+      const hint = d.metric ? '<div class="rt-stat-hint">Tap to chart &rarr;</div>' : '';
+      return `<div class="${cardCls}"${dataAttrs}><div class="lbl">${d.lbl}</div><div class="val ${d.valCls||''}">${d.val}</div>${hint}</div>`;
+    }).join('');
+    document.querySelectorAll('#'+containerId+' .rt-stat-clickable').forEach(el=>{
+      el.addEventListener('click', ()=> openMetricChart(el.dataset.metric, el.dataset.container));
+    });
+  }
+
+  function openMetricChart(metric, containerId){
+    const ctx = statsContextByContainer[containerId] || {totals:{}, label:''};
+    const meta = METRIC_META[metric];
+    if(!meta) return;
+    let rows = ALL_CAMPAIGNS.map(c=>{
+      const v = ctx.totals[c.name] || emptyVals();
+      return {name:c.name, value:Number(v[metric])||0};
+    }).filter(r=> r.value > 0).sort((a,b)=> b.value-a.value);
+    if(rows.length > 15){
+      const rest = rows.slice(15);
+      const restSum = rest.reduce((s,r)=> s+r.value, 0);
+      rows = rows.slice(0,15).concat([{name:'Other ('+rest.length+' campaigns)', value:restSum}]);
+    }
+    const maxVal = Math.max(...rows.map(r=>r.value), 1);
+    const barsHtml = rows.map(r=>{
+      const pct = Math.max((r.value/maxVal)*100, 2);
+      return `<div class="rt-chart-row">
+        <div class="rt-chart-label" title="${esc(r.name)}">${esc(r.name)}</div>
+        <div class="rt-chart-bar-track"><div class="rt-chart-bar-fill" style="width:${pct}%;background:${meta.color}"></div></div>
+        <div class="rt-chart-value">${meta.fmt(r.value)}</div>
+      </div>`;
+    }).join('');
+    document.getElementById('chartModalTitle').textContent = meta.label + ' by Campaign';
+    document.getElementById('chartModalSubtitle').textContent = ctx.label;
+    document.getElementById('chartModalBody').innerHTML = rows.length
+      ? barsHtml
+      : '<div class="rt-empty">No '+meta.label.toLowerCase()+' recorded for this view yet.</div>';
+    document.getElementById('chartModalOverlay').classList.add('open');
+  }
+  function closeChartModal(){
+    document.getElementById('chartModalOverlay').classList.remove('open');
+  }
+  function initChartModal(){
+    document.getElementById('chartModalClose').addEventListener('click', closeChartModal);
+    document.getElementById('chartModalOverlay').addEventListener('click', (e)=>{
+      if(e.target.id === 'chartModalOverlay') closeChartModal();
+    });
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape') closeChartModal();
+    });
+  }
+
+  function readonlyRowsHtml(totals, grand){
+    let rows = groupedCampaignsList().map(({group, camps})=>{
+      const camRows = camps.map(c=>{
+        const v = totals[c.name] || emptyVals();
+        return `<tr>
+          <td class="camp-cell">${badgeHtml(c.cat)} ${esc(c.name)}</td>
+          <td>${fmtInt(v.leads)}</td><td>${fmtInt(v.booked)}</td><td>${fmtInt(v.sold)}</td>
+          <td>${fmtMoney(v.cost)}</td><td>${fmtMoney(v.potentialRevenue)}</td><td>${fmtMoney(v.revenue)}</td>
+          <td>${roiHtml(v.cost, v.revenue)}</td>
+        </tr>`;
+      }).join('');
+      return groupHeaderRow(group, 8) + camRows;
+    }).join('');
+    rows += `<tr class="total-row">
+      <td>TOTAL</td><td>${fmtInt(grand.leads)}</td><td>${fmtInt(grand.booked)}</td><td>${fmtInt(grand.sold)}</td>
+      <td>${fmtMoney(grand.cost)}</td><td>${fmtMoney(grand.potentialRevenue)}</td><td>${fmtMoney(grand.revenue)}</td>
+      <td>${roiHtml(grand.cost, grand.revenue)}</td>
+    </tr>`;
+    return rows;
+  }
+
+  // ---------- DAILY ----------
+  function campSelectOptions(){
+    return Object.keys(CAT_STYLE).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  }
+
+  function totalsAndGrandFromCampMap(campMap, costMap){
+    const totals = {};
+    ALL_CAMPAIGNS.forEach(c => totals[c.name] = emptyVals());
+    const grand = emptyVals();
+    Object.entries(campMap||{}).forEach(([camp, vals])=>{
+      if(camp === '_savedAt') return;
+      if(!totals[camp]) totals[camp] = emptyVals();
+      ENTRY_FIELDS.forEach(f=>{
+        const v = Number(vals[f]) || 0;
+        totals[camp][f] += v;
+        grand[f] += v;
+      });
+    });
+    if(costMap){
+      Object.keys(totals).forEach(camp=>{
+        const c = Number(costMap[camp])||0;
+        totals[camp].cost = c;
+        grand.cost += c;
+      });
+    }
+    return {totals, grand};
+  }
+
+  async function renderDailyTable(dateStr){
+    currentlyLoadedDailyDate = dateStr;
+    const data = await loadDay(dateStr);
+    const costMap = await dailyCostMapFor(dateStr);
+    currentDailyCostMap = costMap;
+    const tbody = document.querySelector('#dailyTable tbody');
+
+    if(currentLine === 'Combined'){
+      const {totals, grand} = totalsAndGrandFromCampMap(data, costMap);
+      tbody.innerHTML = readonlyRowsHtml(totals, grand);
+      renderStats('dailyStats', grand, totals, 'Daily — '+dateStr+' (Combined)');
+      applyLineUIState();
+      return;
+    }
+
+    tbody.innerHTML = groupedCampaignsList().map(({group, camps})=>{
+      const camRows = camps.map(c=>{
+        const v = Object.assign(emptyVals(), data[c.name]||{});
+        const cost = costMap[c.name] || 0;
+        return `<tr data-camp="${esc(c.name)}">
+          <td class="camp-cell">${badgeHtml(c.cat)} ${esc(c.name)}</td>
+          <td><input type="number" min="0" step="1" data-field="leads" value="${v.leads}"></td>
+          <td><input type="number" min="0" step="1" data-field="booked" value="${v.booked}"></td>
+          <td><input type="number" min="0" step="1" data-field="sold" value="${v.sold}"></td>
+          <td class="daily-cost-cell">${fmtMoney(cost)}</td>
+          <td><input type="number" min="0" step="0.01" data-field="potentialRevenue" value="${v.potentialRevenue}"></td>
+          <td><input type="number" min="0" step="0.01" data-field="revenue" value="${v.revenue}"></td>
+          <td class="roi-cell-target">${roiHtml(cost, v.revenue)}</td>
+        </tr>`;
+      }).join('');
+      return groupHeaderRow(group, 8) + camRows;
+    }).join('');
+    tbody.querySelectorAll('tr[data-camp]').forEach(tr=>{
+      const camp = tr.dataset.camp;
+      tr.querySelectorAll('input').forEach(inp=>{
+        inp.addEventListener('input', ()=>{
+          const revenue = tr.querySelector('[data-field="revenue"]').value;
+          const cost = currentDailyCostMap[camp] || 0;
+          tr.querySelector('.roi-cell-target').innerHTML = roiHtml(cost, revenue);
+          updateDailyStats();
+          scheduleDailyAutosave();
+        });
+      });
+    });
+    updateDailyStats();
+    applyLineUIState();
+  }
+
+  function readDailyForm(){
+    const data = {};
+    document.querySelectorAll('#dailyTable tbody tr[data-camp]').forEach(tr=>{
+      const camp = tr.dataset.camp;
+      const vals = {};
+      tr.querySelectorAll('input[data-field]').forEach(inp=>{ vals[inp.dataset.field] = Number(inp.value)||0; });
+      data[camp] = vals;
+    });
+    return data;
+  }
+
+  function updateDailyStats(){
+    const data = readDailyForm();
+    const grand = emptyVals();
+    const totals = {};
+    Object.entries(data).forEach(([camp,v])=>{
+      totals[camp] = Object.assign({}, v, {cost: currentDailyCostMap[camp] || 0});
+      ENTRY_FIELDS.forEach(f=> grand[f]+=v[f]);
+    });
+    ALL_CAMPAIGNS.forEach(c=>{
+      grand.cost += currentDailyCostMap[c.name] || 0;
+      if(!totals[c.name]) totals[c.name] = Object.assign(emptyVals(), {cost: currentDailyCostMap[c.name] || 0});
+    });
+    renderStats('dailyStats', grand, totals, 'Daily — '+currentlyLoadedDailyDate+' ('+currentLine+')');
+  }
+
+  function scheduleDailyAutosave(){
+    if(currentLine === 'Combined') return;
+    clearTimeout(dailySaveTimer);
+    setStatus('dailyStatus','Unsaved changes…');
+    dailySaveTimer = setTimeout(commitDailyAutosave, 1200);
+  }
+  async function commitDailyAutosave(){
+    if(currentLine === 'Combined' || !currentlyLoadedDailyDate) return;
+    setStatus('dailyStatus','Autosaving…');
+    try{
+      const data = readDailyForm();
+      await saveDay(currentlyLoadedDailyDate, data);
+      const t = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'});
+      setStatus('dailyStatus','Autosaved at '+t+' — visible to your whole team', 'ok');
+    }catch(e){
+      setStatus('dailyStatus','Autosave failed — check connection', 'err');
+    }
+  }
+  async function flushDailyAutosave(){
+    if(dailySaveTimer){ clearTimeout(dailySaveTimer); dailySaveTimer = null; await commitDailyAutosave(); }
+  }
+
+  function applyLineUIState(){
+    const isCombined = currentLine === 'Combined';
+    document.getElementById('combinedNotice').style.display = isCombined ? 'block' : 'none';
+    document.getElementById('combinedNoticeMonthly').style.display = isCombined ? 'block' : 'none';
+    ['saveDayBtn','clearDayBtn','addCampBtn','newCampName','newCampCat','newCampGroup','saveMonthCostBtn'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.disabled = isCombined;
+      if(el) el.style.opacity = isCombined ? '0.5' : '1';
+    });
+  }
+
+  async function initDaily(){
+    const dateInput = document.getElementById('dailyDate');
+    dateInput.value = toISODate(new Date());
+    document.getElementById('newCampCat').innerHTML = campSelectOptions();
+    document.getElementById('groupListOptions').innerHTML = GROUP_ORDER.map(g=>`<option value="${esc(g)}">`).join('');
+    document.getElementById('newCampGroup').value = 'Marketing Campaigns';
+    document.getElementById('legend').innerHTML = Object.entries(CAT_STYLE).map(([cat,st])=>
+      `<span>${badgeHtml(cat)} ${esc(cat)}</span>`).join('');
+    await renderDailyTable(dateInput.value);
+
+    document.getElementById('loadDayBtn').addEventListener('click', async ()=>{
+      clearTimeout(dailySaveTimer);
+      setStatus('dailyStatus','Loading…');
+      delete dailyCache[cacheKey(currentLine, dateInput.value)];
+      await renderDailyTable(dateInput.value);
+      setStatus('dailyStatus','Loaded '+dateInput.value, 'ok');
+    });
+    dateInput.addEventListener('change', async ()=>{
+      await flushDailyAutosave();
+      await renderDailyTable(dateInput.value);
+      setStatus('dailyStatus','');
+    });
+    document.getElementById('saveDayBtn').addEventListener('click', async ()=>{
+      clearTimeout(dailySaveTimer);
+      setStatus('dailyStatus','Saving…');
+      try{
+        const data = readDailyForm();
+        await saveDay(dateInput.value, data);
+        setStatus('dailyStatus','Saved '+dateInput.value+' ('+currentLine+') — visible to your whole team', 'ok');
+      }catch(e){
+        setStatus('dailyStatus','Save failed — try again', 'err');
+      }
+    });
+    document.getElementById('clearDayBtn').addEventListener('click', async ()=>{
+      if(!confirm('Clear all entries for '+dateInput.value+'? The cleared (zeroed) values will autosave in a moment.')) return;
+      document.querySelectorAll('#dailyTable input[type="number"]').forEach(inp=> inp.value = 0);
+      document.querySelectorAll('#dailyTable tbody tr[data-camp]').forEach(tr=>{
+        const camp = tr.dataset.camp;
+        const cost = currentDailyCostMap[camp] || 0;
+        tr.querySelector('.roi-cell-target').innerHTML = roiHtml(cost, 0);
+      });
+      updateDailyStats();
+      scheduleDailyAutosave();
+    });
+    document.getElementById('addCampBtn').addEventListener('click', async ()=>{
+      const nameInput = document.getElementById('newCampName');
+      const groupInput = document.getElementById('newCampGroup');
+      const name = nameInput.value.trim();
+      const cat = document.getElementById('newCampCat').value;
+      const group = groupInput.value.trim() || 'Marketing Campaigns';
+      if(!name) return;
+      if(ALL_CAMPAIGNS.some(c=>c.name.toLowerCase()===name.toLowerCase())){
+        alert('That campaign already exists.'); return;
+      }
+      const custom = await getCustomCampaigns();
+      custom.push({name, cat, group});
+      await saveCustomCampaigns(custom);
+      ALL_CAMPAIGNS = DEFAULT_CAMPAIGNS.concat(custom);
+      nameInput.value = '';
+      document.getElementById('groupListOptions').innerHTML = [...new Set(GROUP_ORDER.concat(custom.map(c=>c.group)))]
+        .map(g=>`<option value="${esc(g)}">`).join('');
+      await renderDailyTable(dateInput.value);
+      setStatus('dailyStatus','Added campaign "'+name+'" to '+group, 'ok');
+    });
+  }
+
+  // ---------- WEEKLY ----------
+  function mondayOf(date){
+    const d = new Date(date);
+    const day = (d.getDay()+6)%7;
+    d.setDate(d.getDate()-day);
+    d.setHours(0,0,0,0);
+    return d;
+  }
+  function mondayToWeekString(monday){
+    const d = new Date(Date.UTC(monday.getFullYear(), monday.getMonth(), monday.getDate()));
+    d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+    const weekNo = Math.ceil((((d-yearStart)/86400000)+1)/7);
+    return d.getUTCFullYear()+'-W'+pad(weekNo);
+  }
+  function weekStringToMonday(weekStr){
+    const [yearStr, wStr] = weekStr.split('-W');
+    const year = Number(yearStr), week = Number(wStr);
+    const jan4 = new Date(year,0,4);
+    const jan4Monday = mondayOf(jan4);
+    const monday = new Date(jan4Monday);
+    monday.setDate(jan4Monday.getDate() + (week-1)*7);
+    return monday;
+  }
+
+  async function loadWeek(weekStr){
+    const monday = weekStringToMonday(weekStr);
+    const sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+    document.getElementById('weekRangeLabel').textContent =
+      monday.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' – ' +
+      sunday.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    setStatus('weeklyStatus','Loading…');
+    const dailyMap = await fetchRange(monday, sunday);
+    const weekCost = await costForRange(monday, sunday);
+    const {totals, grand} = aggregate(dailyMap, weekCost);
+    document.querySelector('#weeklyTable tbody').innerHTML = readonlyRowsHtml(totals, grand);
+    renderStats('weeklyStats', grand, totals,
+      'Week of '+monday.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ('+currentLine+')');
+
+    const days = [];
+    for(let i=0;i<7;i++){ const d=new Date(monday); d.setDate(monday.getDate()+i); days.push(d); }
+    const rows = await Promise.all(days.map(async d=>{
+      const ds = toISODate(d);
+      const dayObj = dailyMap[ds] || {};
+      const g = emptyVals();
+      Object.entries(dayObj).forEach(([camp,vals])=>{ if(camp!=='_savedAt') ENTRY_FIELDS.forEach(f=> g[f]+=Number(vals[f])||0); });
+      const dayCostMap = await dailyCostMapFor(ds);
+      Object.values(dayCostMap).forEach(c=> g.cost += c);
+      const hasData = Object.keys(dayObj).length>0;
+      return `<tr>
+        <td>${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</td>
+        <td>${hasData?fmtInt(g.leads):'—'}</td>
+        <td>${fmtMoney(g.cost)}</td>
+        <td>${hasData?fmtMoney(g.revenue):'—'}</td>
+        <td>${roiHtml(g.cost,g.revenue)}</td>
+      </tr>`;
+    }));
+    document.getElementById('weeklyDayBreakdown').innerHTML =
+      `<table class="rt-mini-table"><thead><tr><th>Day</th><th>Leads</th><th>Cost</th><th>Revenue</th><th>ROI</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    setStatus('weeklyStatus','Loaded', 'ok');
+  }
+
+  function initWeekly(){
+    const picker = document.getElementById('weekPicker');
+    picker.value = mondayToWeekString(mondayOf(new Date()));
+    loadWeek(picker.value);
+    document.getElementById('loadWeekBtn').addEventListener('click', ()=> loadWeek(picker.value));
+    picker.addEventListener('change', ()=> loadWeek(picker.value));
+  }
+
+  // ---------- MONTHLY ----------
+  function monthRange(monthKey){
+    const [y,m] = monthKey.split('-').map(Number);
+    const start = new Date(y, m-1, 1);
+    const end = new Date(y, m, 0);
+    return {start, end};
+  }
+
+  let monthlyRowTotals = {}; // camp -> {leads,booked,sold,potentialRevenue,revenue} (entry fields only)
+
+  function readMonthlyCostForm(){
+    const out = {};
+    document.querySelectorAll('#monthlyTable tbody tr[data-camp]').forEach(tr=>{
+      out[tr.dataset.camp] = Number(tr.querySelector('.month-cost-input').value) || 0;
+    });
+    return out;
+  }
+
+  function updateMonthlyStats(){
+    const costForm = readMonthlyCostForm();
+    const grand = emptyVals();
+    const totals = {};
+    ALL_CAMPAIGNS.forEach(c=>{
+      const v = monthlyRowTotals[c.name] || emptyVals();
+      totals[c.name] = Object.assign({}, v, {cost: costForm[c.name] || 0});
+      ENTRY_FIELDS.forEach(f=> grand[f]+=v[f]);
+      grand.cost += costForm[c.name] || 0;
+    });
+    renderStats('monthlyStats', grand, totals, (currentlyLoadedMonth||'')+' ('+currentLine+')');
+    const totalRow = document.getElementById('monthlyTotalRow');
+    if(totalRow){
+      totalRow.innerHTML = `<td>TOTAL</td><td>${fmtInt(grand.leads)}</td><td>${fmtInt(grand.booked)}</td><td>${fmtInt(grand.sold)}</td>
+        <td>${fmtMoney(grand.cost)}</td><td>${fmtMoney(grand.potentialRevenue)}</td><td>${fmtMoney(grand.revenue)}</td>
+        <td>${roiHtml(grand.cost, grand.revenue)}</td>`;
+    }
+  }
+
+  function scheduleMonthAutosave(){
+    if(currentLine === 'Combined') return;
+    clearTimeout(monthSaveTimer);
+    setStatus('monthlyStatus','Unsaved changes…');
+    monthSaveTimer = setTimeout(commitMonthAutosave, 1200);
+  }
+  async function commitMonthAutosave(){
+    if(currentLine === 'Combined' || !currentlyLoadedMonth) return;
+    setStatus('monthlyStatus','Autosaving…');
+    try{
+      const costForm = readMonthlyCostForm();
+      await saveMonthlyCostForLine(currentLine, currentlyLoadedMonth, costForm);
+      const t = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'});
+      setStatus('monthlyStatus','Autosaved at '+t, 'ok');
+    }catch(e){
+      setStatus('monthlyStatus','Autosave failed — check connection', 'err');
+    }
+  }
+  async function flushMonthAutosave(){
+    if(monthSaveTimer){ clearTimeout(monthSaveTimer); monthSaveTimer = null; await commitMonthAutosave(); }
+  }
+
+  function renderMonthlyEditableTable(totals, monthlyCost){
+    monthlyRowTotals = totals;
+    const isCombined = currentLine === 'Combined';
+    const tbody = document.querySelector('#monthlyTable tbody');
+    const rowsHtml = groupedCampaignsList().map(({group, camps})=>{
+      const camRows = camps.map(c=>{
+        const v = totals[c.name] || emptyVals();
+        const cost = monthlyCost[c.name] || 0;
+        return `<tr data-camp="${esc(c.name)}">
+          <td class="camp-cell">${badgeHtml(c.cat)} ${esc(c.name)}</td>
+          <td>${fmtInt(v.leads)}</td><td>${fmtInt(v.booked)}</td><td>${fmtInt(v.sold)}</td>
+          <td><input type="number" min="0" step="0.01" class="month-cost-input" value="${cost}" ${isCombined?'disabled':''}></td>
+          <td>${fmtMoney(v.potentialRevenue)}</td><td>${fmtMoney(v.revenue)}</td>
+          <td class="roi-cell-target">${roiHtml(cost, v.revenue)}</td>
+        </tr>`;
+      }).join('');
+      return groupHeaderRow(group, 8) + camRows;
+    }).join('');
+    tbody.innerHTML = rowsHtml + '<tr class="total-row" id="monthlyTotalRow"></tr>';
+    tbody.querySelectorAll('tr[data-camp]').forEach(tr=>{
+      const camp = tr.dataset.camp;
+      const input = tr.querySelector('.month-cost-input');
+      input.addEventListener('input', ()=>{
+        const v = monthlyRowTotals[camp] || emptyVals();
+        tr.querySelector('.roi-cell-target').innerHTML = roiHtml(input.value, v.revenue);
+        updateMonthlyStats();
+        scheduleMonthAutosave();
+      });
+    });
+    updateMonthlyStats();
+  }
+
+  async function loadMonth(monthKey){
+    currentlyLoadedMonth = monthKey;
+    setStatus('monthlyStatus','Loading…');
+    const {start,end} = monthRange(monthKey);
+    const dailyMap = await fetchRange(start, end);
+    const {totals} = aggregate(dailyMap); // entry fields only; cost overridden by editable inputs
+    const monthlyCost = await loadMonthlyCost(monthKey);
+    renderMonthlyEditableTable(totals, monthlyCost);
+
+    // weekly breakdown within month
+    let wkMonday = mondayOf(start);
+    const weeks = [];
+    while(wkMonday <= end){ weeks.push(new Date(wkMonday)); wkMonday.setDate(wkMonday.getDate()+7); }
+    const rows = await Promise.all(weeks.map(async monday=>{
+      const sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+      const clipStart = monday < start ? start : monday;
+      const clipEnd = sunday > end ? end : sunday;
+      const g = emptyVals();
+      Object.entries(dailyMap).forEach(([ds,dayObj])=>{
+        const d = parseISODate(ds);
+        if(d < monday || d > sunday) return;
+        Object.entries(dayObj).forEach(([camp,vals])=>{ if(camp!=='_savedAt') ENTRY_FIELDS.forEach(f=> g[f]+=Number(vals[f])||0); });
+      });
+      const weekCost = await costForRange(clipStart, clipEnd);
+      Object.values(weekCost).forEach(c=> g.cost += c);
+      const label = monday.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+sunday.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      return `<tr><td>${label}</td><td>${fmtInt(g.leads)}</td><td>${fmtMoney(g.cost)}</td><td>${fmtMoney(g.revenue)}</td><td>${roiHtml(g.cost,g.revenue)}</td></tr>`;
+    }));
+    document.getElementById('monthlyWeekBreakdown').innerHTML = rows.length
+      ? `<table class="rt-mini-table"><thead><tr><th>Week</th><th>Leads</th><th>Cost</th><th>Revenue</th><th>ROI</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
+      : `<div class="rt-empty">No data for this month yet.</div>`;
+    setStatus('monthlyStatus','Loaded', 'ok');
+  }
+
+  function initMonthly(){
+    const sel = document.getElementById('monthPicker');
+    sel.innerHTML = MONTHS_2026.map(m=>`<option value="${m.key}">${m.label}</option>`).join('');
+    const now = new Date();
+    const curKey = now.getFullYear()+'-'+pad(now.getMonth()+1);
+    if(MONTHS_2026.some(m=>m.key===curKey)) sel.value = curKey;
+    loadMonth(sel.value);
+    document.getElementById('loadMonthBtn').addEventListener('click', ()=>{
+      clearTimeout(monthSaveTimer);
+      loadMonth(sel.value);
+    });
+    sel.addEventListener('change', async ()=>{
+      await flushMonthAutosave();
+      loadMonth(sel.value);
+    });
+    document.getElementById('saveMonthCostBtn').addEventListener('click', async ()=>{
+      if(currentLine === 'Combined') return;
+      clearTimeout(monthSaveTimer);
+      setStatus('monthlyStatus','Saving…');
+      try{
+        const costForm = readMonthlyCostForm();
+        await saveMonthlyCostForLine(currentLine, sel.value, costForm);
+        setStatus('monthlyStatus','Saved total cost for '+sel.value+' ('+currentLine+')', 'ok');
+      }catch(e){
+        setStatus('monthlyStatus','Save failed — try again', 'err');
+      }
+    });
+  }
+
+  // ---------- YEAR AT A GLANCE ----------
+  async function loadYear(){
+    setStatus('yearStatus','Loading…');
+    const start = new Date(2026,7,1); // Aug 1
+    const end = new Date(2026,11,31); // Dec 31
+    const dailyMap = await fetchRange(start, end);
+
+    const perMonth = {}; // monthKey -> {camp: totals}
+    MONTHS_2026.forEach(m=> perMonth[m.key] = {});
+    Object.entries(dailyMap).forEach(([ds, dayObj])=>{
+      const mk = ds.slice(0,7);
+      if(!perMonth[mk]) return;
+      Object.entries(dayObj).forEach(([camp,vals])=>{
+        if(camp==='_savedAt') return;
+        if(!perMonth[mk][camp]) perMonth[mk][camp] = emptyVals();
+        ENTRY_FIELDS.forEach(f=> perMonth[mk][camp][f] += Number(vals[f])||0);
+      });
+    });
+
+    // cost comes from the monthly totals entered on the Monthly tab, not from daily entries
+    const monthlyCosts = {};
+    await Promise.all(MONTHS_2026.map(async m=>{ monthlyCosts[m.key] = await loadMonthlyCost(m.key); }));
+    MONTHS_2026.forEach(m=>{
+      ALL_CAMPAIGNS.forEach(c=>{
+        if(!perMonth[m.key][c.name]) perMonth[m.key][c.name] = emptyVals();
+        perMonth[m.key][c.name].cost = Number(monthlyCosts[m.key][c.name]) || 0;
+      });
+    });
+
+    const metric = document.getElementById('yearMetric').value;
+    function metricVal(v){
+      if(!v) return null;
+      if(metric==='roi') return roiOf(v.cost, v.revenue);
+      return v[metric];
+    }
+    function fmtCell(mv, metric){
+      if(mv===null || mv===undefined) return '<span class="roi-na">—</span>';
+      if(metric==='cost' || metric==='revenue' || metric==='potentialRevenue') return fmtMoney(mv);
+      if(metric==='roi') return (mv>=100?'<span class="roi-pos">':'<span class="roi-neg">')+mv.toFixed(1)+'%</span>';
+      return fmtInt(mv);
+    }
+
+    const grandTotals = emptyVals();
+    const yearCampTotals = {};
+    let rows = groupedCampaignsList().map(({group, camps})=>{
+      const camRows = camps.map(c=>{
+        let rowTotal = emptyVals();
+        const cells = MONTHS_2026.map(m=>{
+          const v = perMonth[m.key][c.name];
+          if(v) FIELDS.forEach(f=> rowTotal[f]+=v[f]);
+          return fmtCell(metricVal(v), metric);
+        });
+        FIELDS.forEach(f=> grandTotals[f]+=rowTotal[f]);
+        yearCampTotals[c.name] = rowTotal;
+        const totalCell = metric==='roi' ? fmtCell(roiOf(rowTotal.cost,rowTotal.revenue),metric) : fmtCell(rowTotal[metric], metric);
+        return `<tr><td class="camp-cell">${badgeHtml(c.cat)} ${esc(c.name)}</td>${cells.map(c=>`<td>${c}</td>`).join('')}<td><strong>${totalCell}</strong></td></tr>`;
+      }).join('');
+      return groupHeaderRow(group, 7) + camRows;
+    }).join('');
+
+    const monthGrandCells = MONTHS_2026.map(m=>{
+      const g = emptyVals();
+      Object.values(perMonth[m.key]).forEach(v=> FIELDS.forEach(f=> g[f]+=v[f]));
+      return fmtCell(metric==='roi'?roiOf(g.cost,g.revenue):g[metric], metric);
+    });
+    const yearGrandCell = metric==='roi' ? fmtCell(roiOf(grandTotals.cost,grandTotals.revenue),metric) : fmtCell(grandTotals[metric], metric);
+    rows += `<tr class="total-row"><td>TOTAL</td>${monthGrandCells.map(c=>`<td>${c}</td>`).join('')}<td>${yearGrandCell}</td></tr>`;
+
+    document.querySelector('#yearTable tbody').innerHTML = rows;
+    renderStats('yearStats', grandTotals, yearCampTotals, 'Aug–Dec 2026 ('+currentLine+')');
+    setStatus('yearStatus','Loaded', 'ok');
+  }
+
+  function initYear(){
+    loadYear();
+    document.getElementById('loadYearBtn').addEventListener('click', loadYear);
+    document.getElementById('yearMetric').addEventListener('change', loadYear);
+  }
+
+  // ---------- CSV export ----------
+  function exportVisibleTableCsv(){
+    const activeTab = document.querySelector('.rt-tab.active').dataset.tab;
+    const table = document.getElementById(activeTab+'Table');
+    if(!table) return;
+    const rows = [];
+    table.querySelectorAll('tr').forEach(tr=>{
+      const cells = Array.from(tr.children).map(td=>{
+        let txt = td.innerText || td.textContent || '';
+        txt = txt.replace(/\s+/g,' ').trim();
+        if(td.querySelector('input')) txt = td.querySelector('input').value;
+        return '"'+txt.replace(/"/g,'""')+'"';
+      });
+      rows.push(cells.join(','));
+    });
+    const blob = new Blob([rows.join('\n')], {type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'can-do-crew-'+currentLine.toLowerCase()+'-'+activeTab+'-'+toISODate(new Date())+'.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------- tabs & init ----------
+  function initTabs(){
+    document.querySelectorAll('.rt-tab').forEach(tab=>{
+      tab.addEventListener('click', ()=>{
+        document.querySelectorAll('.rt-tab').forEach(t=>t.classList.remove('active'));
+        document.querySelectorAll('.rt-panel').forEach(p=>p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('panel-'+tab.dataset.tab).classList.add('active');
+      });
+    });
+  }
+
+  async function refreshCurrentTab(){
+    await flushDailyAutosave();
+    await flushMonthAutosave();
+    const active = document.querySelector('.rt-tab.active').dataset.tab;
+    if(active==='daily') await renderDailyTable(document.getElementById('dailyDate').value);
+    if(active==='weekly') await loadWeek(document.getElementById('weekPicker').value);
+    if(active==='monthly') await loadMonth(document.getElementById('monthPicker').value);
+    if(active==='year') await loadYear();
+  }
+
+  function initLineTabs(){
+    document.querySelectorAll('.rt-line-tab').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        if(btn.dataset.line === currentLine) return;
+        await flushDailyAutosave();
+        await flushMonthAutosave();
+        document.querySelectorAll('.rt-line-tab').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLine = btn.dataset.line;
+        document.getElementById('lineIndicator').textContent = currentLine;
+        applyLineUIState();
+        await refreshCurrentTab();
+      });
+    });
+  }
+
+  async function boot(){
+    try{
+      const custom = await getCustomCampaigns();
+      ALL_CAMPAIGNS = DEFAULT_CAMPAIGNS.concat(custom);
+    }catch(e){}
+    initTabs();
+    initLineTabs();
+    initChartModal();
+    await initDaily();
+    initWeekly();
+    initMonthly();
+    initYear();
+
+    document.getElementById('csvBtn').addEventListener('click', exportVisibleTableCsv);
+    document.getElementById('refreshBtn').addEventListener('click', async ()=>{
+      dailyCache = {};
+      await refreshCurrentTab();
+    });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
